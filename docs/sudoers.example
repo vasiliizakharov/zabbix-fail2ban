@@ -1,0 +1,6 @@
+# /etc/sudoers.d/zabbix-fail2ban
+# Allow the zabbix user to query fail2ban-client without a password.
+# Validate with `visudo -c -f /etc/sudoers.d/zabbix-fail2ban`.
+
+zabbix ALL=(root) NOPASSWD: /usr/bin/fail2ban-client status
+zabbix ALL=(root) NOPASSWD: /usr/bin/fail2ban-client status *

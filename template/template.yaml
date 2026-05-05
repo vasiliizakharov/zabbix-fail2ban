@@ -1,0 +1,55 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 7df96b18c230490a9a0a9e2307226344
+      name: Templates/Security
+  templates:
+    - uuid: a7f1e2c1d3b44f1ea001d3a0c0a7b001
+      template: 'fail2ban by Zabbix agent'
+      name: 'fail2ban by Zabbix agent'
+      description: |
+        fail2ban jail discovery + per-jail counters.
+        Author: Vasilii Zakharov <vasiliiazakharov@gmail.com>
+      groups:
+        - name: Templates/Security
+      macros:
+        - macro: '{$ZBX.F2B.BAN.SPIKE}'
+          value: '20'
+          description: 'Bans per 5 minutes -> alert'
+      items:
+        - uuid: b7f1e2c1d3b44f1ea001d3a0c0a7b101
+          name: 'fail2ban: jails count'
+          key: fail2ban.jails.count
+          delay: 5m
+          value_type: UNSIGNED
+        - uuid: b7f1e2c1d3b44f1ea001d3a0c0a7b102
+          name: 'fail2ban: total currently banned'
+          key: fail2ban.global.banned
+          delay: 60s
+          value_type: UNSIGNED
+      discovery_rules:
+        - uuid: e7f1e2c1d3b44f1ea001d3a0c0a7e001
+          name: 'fail2ban jail discovery'
+          key: fail2ban.jails.discovery
+          delay: 10m
+          item_prototypes:
+            - uuid: f7f1e2c1d3b44f1ea001d3a0c0a7f001
+              name: '{#JAIL}: currently banned'
+              key: 'fail2ban.jail.banned[{#JAIL}]'
+              delay: 60s
+              value_type: UNSIGNED
+            - uuid: f7f1e2c1d3b44f1ea001d3a0c0a7f002
+              name: '{#JAIL}: total banned'
+              key: 'fail2ban.jail.banned.total[{#JAIL}]'
+              delay: 5m
+              value_type: UNSIGNED
+            - uuid: f7f1e2c1d3b44f1ea001d3a0c0a7f003
+              name: '{#JAIL}: total failed'
+              key: 'fail2ban.jail.failed[{#JAIL}]'
+              delay: 5m
+              value_type: UNSIGNED
+          trigger_prototypes:
+            - uuid: '07f1e2c1d3b44f1ea001d3a0c0a70f01'
+              expression: 'change(/fail2ban by Zabbix agent/fail2ban.jail.banned.total[{#JAIL}])>{$ZBX.F2B.BAN.SPIKE}'
+              name: '{#JAIL}: ban spike (>{$ZBX.F2B.BAN.SPIKE} in 5m)'
+              priority: WARNING
